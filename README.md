@@ -191,13 +191,13 @@ For a guarantee at the OS level, use the sandbox that the [Claude Code permissio
 
 - `composer require`/`remove`/`update`/`install`/`global`, and `composer development-enable`/`development-disable`
 - the `npm`/`yarn`/`pnpm` install and removal verbs, and `pip install`
-- `git push`, `git reset --hard`, `git clean`, `git submodule`, `git rebase`, `git checkout --`, `git filter-branch`
+- `git push`, `git reset --hard`, `git clean`, `git submodule`, `git rebase`, `git filter-branch`
 - `rm -rf`
 - the commands that change the database: `doctrine-migrations migrate`/`execute` (also by the full names `migrations:migrate`/`migrations:execute`), and `fixtures:execute`, `orm:schema-tool:drop` and `orm:schema-tool:update` through `bin/doctrine`
 
 **Ask first**, and **allowed outright**:
 
-- **ask**: the other `doctrine-migrations` and `bin/doctrine` commands, `bin/cli.php`, `mysql`/`mariadb`, `git commit`/`add`/`checkout`/`merge`, `config/pipeline.php`, `config/config.php`, the authorization config, `phpcs.xml`/`phpstan.neon`/`phpunit.xml`, `.github/`, `CHANGELOG.md`, `SECURITY.md`, and the project's own `README.md`.
+- **ask**: the other `doctrine-migrations` and `bin/doctrine` commands, `bin/cli.php`, `mysql`/`mariadb`, `git commit`/`add`/`merge`, `config/pipeline.php`, `config/config.php`, the authorization config, `phpcs.xml`/`phpstan.neon`/`phpunit.xml`, `.github/`, `CHANGELOG.md`, `SECURITY.md`, and the project's own `README.md`.
 - **allow**:
     - the `composer` QA scripts (`check`, `cs-check`, `cs-fix`, `static-analysis`, `test`), and also `clear-config-cache`, `development-status` and `dump-autoload`
     - `php ./vendor/bin/{phpcs,phpcbf,phpstan,phpunit}`, only with the `php ./` prefix.
@@ -206,6 +206,9 @@ For a guarantee at the OS level, use the sandbox that the [Claude Code permissio
     - `php -l`, `php -v`, `php -m`
     - `date +%F`
     - read-only git (`status`, `diff`, `log`, `show`, `branch`, `ls-files`, `config --get`)
+    - `git checkout -- <path>`.
+      This command discards the changes in `<path>` that are not committed.
+      No rule matches the other `git checkout` commands, so the active permission mode decides if Claude Code shows a prompt.
     - edits under `docs/features/` and `documentation/features/`
 
 The `ask` and `allow` tiers are default values that the team can change.

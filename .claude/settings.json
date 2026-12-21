@@ -28,7 +28,6 @@
       "Bash(git clean *)",
       "Bash(git submodule *)",
       "Bash(git rebase *)",
-      "Bash(git checkout -- *)",
       "Bash(git filter-branch *)",
       "Bash(rm -rf *)",
       "Bash(php ./vendor/bin/doctrine-migrations migrate *)",
@@ -79,7 +78,6 @@
       "Bash(mariadb *)",
       "Bash(git commit *)",
       "Bash(git add *)",
-      "Bash(git checkout *)",
       "Bash(git merge *)",
       "Edit(config/pipeline.php)",
       "Edit(config/config.php)",
@@ -120,6 +118,7 @@
       "Bash(git show *)",
       "Bash(git branch *)",
       "Bash(git ls-files *)",
+      "Bash(git checkout -- *)",
       "Bash(git config --get *)"
     ]
   },

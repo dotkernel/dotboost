@@ -206,7 +206,7 @@ case " $norm " in
 esac
 
 case " $norm " in
-  *"git push"*|*"git reset --hard"*|*"git clean -"*|*"git checkout -- "*|\
+  *"git push"*|*"git reset --hard"*|*"git clean -"*|\
   *"git submodule"*|*"git filter-branch"*|*"git rebase"*)
     block "Destructive or publishing git operations are mine to run." ;;
 esac

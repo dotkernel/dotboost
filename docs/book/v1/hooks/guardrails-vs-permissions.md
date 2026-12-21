@@ -10,12 +10,11 @@ The hook finds these spellings too.
 | `git rebase` | deny | blocks |
 | `doctrine-migrations migrate` / `execute`, also as `migrations:migrate` / `migrations:execute` | deny | blocks |
 | `fixtures:execute`, `orm:schema-tool:drop`, `orm:schema-tool:update` (through `bin/doctrine`) | deny | blocks |
-| `git checkout --` | deny | blocks |
 | `composer development-enable` / `-disable` | deny | blocks |
 | `pip install`, `git filter-branch` | deny | blocks |
 | `mkfs`, `chmod -R 777` | — | blocks |
 
-The other `doctrine-migrations` and `bin/doctrine` commands, and the other `git checkout` commands, stay in the `ask` tier.
+The other `doctrine-migrations` and `bin/doctrine` commands stay in the `ask` tier.
 All the items in the `ask` tier show a prompt, as [Permissions Reference](../permissions/reference.md) describes.
 These items include commits, `mysql`, and the config and QA files.
 
@@ -31,7 +30,6 @@ Each command in this table does one of these operations:
 
 - It changes the database.
 - It writes the git history again.
-- It discards work that is not committed (`git checkout --`).
 - It installs packages (`pip install`).
 - It changes the committed config state (`development-enable`/`-disable`).
 
