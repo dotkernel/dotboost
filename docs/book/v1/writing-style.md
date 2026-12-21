@@ -82,10 +82,11 @@ Before you change a message on an existing route, load `dotkernel-evolution-patt
 ## Make the rule always active
 
 A skill loads only when its description matches the task.
-To make the writing style always active, paste this block into the `CLAUDE.md` of your project:
+To make the writing style always active, Dotboost ships the rule file `.claude/rules/dotboost/writing-style.md`.
+Claude Code loads it in each session:
 
 ```markdown
-## Writing style
+# Writing style
 
 Write all prose in ASD-STE100 Simplified Technical English.
 This includes chat answers, commit and tag messages, MR/PR descriptions, Markdown files, code comments, docblock descriptions, exception messages, CLI output and OpenAPI descriptions.
@@ -93,7 +94,7 @@ Do not apply it to the code itself: identifiers, keywords, syntax and docblock t
 Load the `dotkernel-writing-style` skill before you write any of this prose.
 ```
 
-[Getting Started](getting-started.md) has the same block, together with the other `CLAUDE.md` blocks.
+[Rules](rules.md) lists this rule, together with the other rules.
 
 ## The review check
 
@@ -132,7 +133,10 @@ It found no lost trigger word.
 
 ### Example
 
-This text is from [Guardrails vs. Permissions](hooks/guardrails-vs-permissions.md).
+This text was in [Guardrails vs. Permissions](hooks/guardrails-vs-permissions.md) at the time of PR #28.
+A later change removed it, because its claim is not correct.
+Claude Code applies deny and ask rules to each subcommand of a compound command.
+The example shows only how STE changes the form of a text.
 
 Before:
 

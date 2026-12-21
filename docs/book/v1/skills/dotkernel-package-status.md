@@ -38,15 +38,15 @@ The skill reports a `laminas/*`, `mezzio/*` or community package that is not alr
 You must then confirm its maintenance status, its PHP support and its license.
 A general rule: an "actively maintained" package has a release in the last 12 months.
 
-## It needs a `CLAUDE.md` block to be proactive
+## A rule makes it proactive
 
 The `description:` frontmatter of a skill only makes the skill *loadable*.
 It does not make Claude stop and think before Claude names a package that nobody asked for.
 That behavior must always be loaded.
-Thus it goes in the `CLAUDE.md` of the *project that uses Dotboost*, not in Dotboost:
+Thus Dotboost ships it as the rule file `.claude/rules/dotboost/dependency-policy.md`, which loads in each session:
 
 ```markdown
-## Dependency policy
+# Dependency policy
 
 Use this order of preference, and stop at the first match: **already in composer.lock** -> **`dotkernel/*`** -> **`laminas/*` / `mezzio/*`** -> vetted `symfony|doctrine|psr|league` package -> hand-rolled code.
 
@@ -60,7 +60,7 @@ Use this order of preference, and stop at the first match: **already in composer
   This also applies to implicit suggestions: "how do I send mail from here?" is a package question.
 ```
 
-If the target project does not have this block, the skill can still load on an explicit package question.
+If you delete this rule from a project, the skill can still load on an explicit package question.
 But a question with no package name in it (`"how do I send mail from here?"`) is much less likely to load the skill.
 
 ## When the listing is wrong

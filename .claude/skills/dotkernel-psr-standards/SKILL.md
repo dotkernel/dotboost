@@ -33,8 +33,9 @@ Core\User\Entity\User                          → src/Core/src/User/src/Entity/
 ```
 
 The mappings are in `composer.json` under `autoload.psr-4`, and under `autoload-dev` for tests.
-A new mapping is a change to `composer.json`, so you must get approval from the user.
-Then run `composer dump-autoload`.
+A new mapping is a change to `composer.json`.
+A deny rule and `guard-protected-paths.sh` block each edit to that file, so give the user the exact entry to add.
+After the user adds it, run `composer dump-autoload`.
 
 ## PSR-7 — HTTP messages
 

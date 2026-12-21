@@ -1,5 +1,5 @@
 {
-  "$comment": "Copy to .claude/settings.local.json and add that path to .git/info/exclude. This file is yours alone and layers on top of the committed .claude/settings.json. Machine-specific paths, personal permission relaxations, your permission mode, theme, UI and preferred model go here, never in the shared file. Every key below is an optional sample; delete what you do not want.",
+  "$comment": "Copy to .claude/settings.local.json and add that path to .git/info/exclude. This file is yours alone and layers on top of the committed .claude/settings.json. Machine-specific paths, personal allow rules, theme, UI and preferred model go here, never in the shared file. A local allow rule does not remove the prompt of a shared ask rule. Claude Code ignores defaultMode 'auto' in this file, so that sample only shows the key. Set auto mode in ~/.claude/settings.json. Every key below is an optional sample. Delete what you do not want.",
   "permissions": {
     "defaultMode": "auto",
     "allow": [

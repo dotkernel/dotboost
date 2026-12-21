@@ -18,7 +18,7 @@ Find whether this is an API, a templated project (Admin / Frontend / Light), a Q
 The handler naming dialect, the authorization config filename, the presentation layer and the update verb are different in each.
 If you apply API rules to an Admin repo, or the reverse, your findings will be wrong but will look correct.
 
-Then load these skills: `dotkernel-module-structure`, `dotkernel-handler-naming`, `dotkernel-input-validation`, `dotkernel-responses`, `dotkernel-evolution-pattern`, `dotkernel-security`, `dotkernel-core-submodule`, `dotkernel-psr-standards`, `dotkernel-qa-gate`, `dotkernel-feature-docs`, `dotkernel-writing-style`.
+Then load these skills: `dotkernel-module-structure`, `dotkernel-handler-naming`, `dotkernel-input-validation`, `dotkernel-responses`, `dotkernel-evolution-pattern`, `dotkernel-security`, `dotkernel-psr-standards`, `dotkernel-qa-gate`, `dotkernel-feature-docs`, `dotkernel-writing-style`.
 In an API project, also load `dotkernel-api-endpoint`.
 Load each skill with the `Skill` tool.
 If that tool is not available, read `.claude/skills/<name>/SKILL.md` instead.

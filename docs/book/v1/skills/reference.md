@@ -10,11 +10,10 @@
 
 | Skill | Loads on |
 | --- | --- |
-| `dotkernel-module-structure` | Deciding where a new file belongs (application module vs. the shared Core layer), and registering the file |
+| `dotkernel-module-structure` | Deciding where a new file belongs (application module vs. the shared Core layer), registering the file, changes to the Core layer, and git submodule mechanics to share code between projects |
 | `dotkernel-handler-naming` | PSR-15 handler class names, route URLs and names, authorization keys, PATCH vs. POST |
 | `dotkernel-api-endpoint` | API only. Adding or changing an endpoint: `/account` and action-segment URLs, `#[Resource]` loading, response helpers, `operationId`, guest grants, and the end-to-end checklist before you call the endpoint done |
 | `dotkernel-dot-maker` | Scaffolding a module, entity, service, handler, form, or command with `composer make …` |
-| `dotkernel-core-submodule` | Changes to the Core layer, and git submodule mechanics to share code between projects |
 
 ## Data layer
 

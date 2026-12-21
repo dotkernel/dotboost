@@ -1,6 +1,9 @@
 ---
 description: Review the working tree against Dotkernel conventions before a PR
-allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(composer cs-check), Bash(composer static-analysis)
+disable-model-invocation: true
+context: fork
+agent: dotkernel-reviewer
+allowed-tools: Read, Grep, Glob, Bash(git status *), Bash(git diff *), Bash(git log *), Bash(composer cs-check), Bash(composer static-analysis)
 ---
 
 <!-- markdownlint-disable-file MD041 --><!-- command format is frontmatter then prose; no heading -->
@@ -8,10 +11,10 @@ allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git 
 Review my uncommitted changes (`git diff HEAD` and the untracked files) before I open a PR.
 $ARGUMENTS
 
-You can use the `dotkernel-reviewer` agent if that keeps the context cleaner.
-Load `dotkernel-project-variants` first.
-Then load `dotkernel-handler-naming`, `dotkernel-module-structure`, `dotkernel-input-validation`, `dotkernel-responses`, `dotkernel-security`, `dotkernel-evolution-pattern`, `dotkernel-psr-standards`, `dotkernel-core-submodule`, `dotkernel-qa-gate`, `dotkernel-feature-docs` and `dotkernel-writing-style`.
-In an API project, also load `dotkernel-api-endpoint`.
+This review runs in the `dotkernel-reviewer` agent.
+The agent loads the review skills in its own context, and the main session stays small.
+If you are not the `dotkernel-reviewer` agent, start it with this text as its task.
+Do not load the review skills in the main session.
 
 Put the findings in three groups: **Blocking / Should fix / Nit**.
 Give each finding with file:line and a concrete replacement.
@@ -30,7 +33,7 @@ Check at minimum these items:
   Sort and filter values are whitelisted.
   No value is interpolated into raw SQL.
   User-owned resources have ownership checks.
-- Secrets are outside `*.local.php`.
+- Secrets are only in `*.local.php`.
   Committed config and documentation examples contain no sensitive data.
 - PSR-7 immutability, no injected `ContainerInterface`, interface type-hints.
 - `declare(strict_types=1)`, imported functions, phpstan-clean types.

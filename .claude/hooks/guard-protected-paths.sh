@@ -26,6 +26,21 @@ path=${path//\\//}
 path=${path#[A-Za-z]:}
 lower=$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')
 
+# The path relative to the project root, normalised in the same way. data/, log/ and
+# public/uploads/ are runtime directories only at the root: a source directory such as
+# src/App/src/Log/ is code. Outside the project, or without a project root, rel stays
+# absolute and the wider */log/* match below applies.
+root=${CLAUDE_PROJECT_DIR:-}
+root=${root//\\//}
+root=${root#[A-Za-z]:}
+root=$(printf '%s' "${root%/}" | tr '[:upper:]' '[:lower:]')
+rel=$lower
+if [ -n "$root" ]; then
+  case "$lower" in
+    "$root"/*) rel=${lower#"$root"/} ;;
+  esac
+fi
+
 block() {
   printf 'BLOCKED: %s\n%s\n' "$raw_path" "$1" >&2
   exit 2
@@ -38,12 +53,6 @@ case "$lower" in
     block "node_modules/ is npm-managed." ;;
   */migration/*|*/migrations/*)
     block "Migrations are generated. Adjust the entity and regenerate with 'doctrine-migrations diff'." ;;
-  */data/cache/*|*/data/lock/*|*/data/oauth/*|data/cache/*|data/lock/*|data/oauth/*)
-    block "data/ holds generated cache, locks and keys. Never hand-edit." ;;
-  */log/*|log/*)
-    block "log/ is runtime output." ;;
-  */public/uploads/*|public/uploads/*)
-    block "public/uploads/ is user-uploaded content." ;;
   *composer.json|*composer.lock|*package.json|*package-lock.json|*yarn.lock|*pnpm-lock.yaml)
     block "Dependency manifests require explicit user approval. Propose the change in chat first." ;;
   *.local.php|*/local.php|local.php|*/local.test.php|local.test.php)
@@ -52,6 +61,24 @@ case "$lower" in
     block "Tool cache / git internals." ;;
   *.png|*.jpg|*.jpeg|*.gif|*.svg|*.ico|*.zip|*.phar|*.key|*.pem)
     block "Binary or key material." ;;
+esac
+
+msg_data="data/ holds generated cache, locks and keys. Never hand-edit."
+msg_log="log/ is runtime output."
+msg_uploads="public/uploads/ is user-uploaded content."
+case "$rel" in
+  /*)
+    case "$rel" in
+      */data/cache/*|*/data/lock/*|*/data/oauth/*) block "$msg_data" ;;
+      */log/*) block "$msg_log" ;;
+      */public/uploads/*) block "$msg_uploads" ;;
+    esac ;;
+  *)
+    case "$rel" in
+      data/cache/*|data/lock/*|data/oauth/*) block "$msg_data" ;;
+      log/*) block "$msg_log" ;;
+      public/uploads/*) block "$msg_uploads" ;;
+    esac ;;
 esac
 
 exit 0

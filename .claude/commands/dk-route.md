@@ -1,7 +1,8 @@
 ---
 description: Add a fully wired route (API endpoint or admin/frontend page)
+disable-model-invocation: true
 argument-hint: <VERB> <path> (e.g. POST /book/{id}/review)
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(php bin/cli.php:*), Bash(composer cs-fix), Bash(composer cs-check), Bash(composer static-analysis), Bash(composer test)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(composer cs-fix), Bash(composer cs-check), Bash(composer static-analysis), Bash(composer test)
 ---
 
 <!-- markdownlint-disable-file MD041 --><!-- command format is frontmatter then prose; no heading -->

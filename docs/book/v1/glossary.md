@@ -5,8 +5,9 @@ Applies to
   It names the projects and packages that the skill covers: `all`, `none`, or a list such as `Dotkernel API`.
 
 Command
-: A `.md` file under `.claude/commands/` with frontmatter (`description`, optional `argument-hint`, `allowed-tools`) that defines a `/dk-*` slash command.
+: A `.md` file under `.claude/commands/` with frontmatter (`description`, `disable-model-invocation`, optional `argument-hint`, `allowed-tools`) that defines a `/dk-*` slash command.
   You start it explicitly by its name, which is different from a skill.
+  `disable-model-invocation: true` stops Claude from starting it on its own.
 
 `dot-maker`
 : `dotkernel/dot-maker`, a Composer tool (`composer make …`).
@@ -19,7 +20,7 @@ Feature doc
   See [Feature Documentation](feature-docs.md).
 
 Frontmatter
-: The YAML block at the top of a `SKILL.md` file or a command `.md` file (`name`, `description`, and other keys).
+: The YAML block at the top of a `SKILL.md` file, a command `.md` file or a rule file (`name`, `description`, `paths`, and other keys).
   Claude Code reads it to decide whether and how to load the file.
 
 Guard
@@ -48,13 +49,19 @@ Project variant
 : The type of Dotkernel project that a repo is: API, Admin, Frontend, Light, or Queue, or a project derived from one of them.
   `dotkernel-project-variants` and `session-start.sh` find the variant, because the conventions are different for each variant.
 
+Rule
+: A Markdown file under `.claude/rules/`.
+  A rule without `paths:` frontmatter loads in each session.
+  A rule with `paths:` frontmatter loads when Claude reads, writes or edits a file that matches.
+  See [Rules](rules.md).
+
 `SKILL.md`
 : The file that each skill directory must contain, with frontmatter and a body with instructions.
   Claude Code loads it into the context when it selects the skill.
 
 Skill
 : A packaged set of instructions under `.claude/skills/`.
-  Claude Code loads it automatically when its `description:` frontmatter matches the current task.
+  Claude Code loads it automatically when its `description:` frontmatter matches the current task, or when a rule tells Claude to load it.
   There is no central routing table.
   See [Skills](skills/introduction.md).
 

@@ -1,12 +1,11 @@
 ---
 name: dotkernel-project-variants
 description: >
-  Use at the start of any non-trivial task in a Dotkernel repository, and whenever a convention
-  might differ between projects. It finds whether this is Dotkernel API, Admin,
-  Frontend, Light, Queue or a derived project, and what that means for handler naming,
-  authorization config, responses, forms, templates, documentation and tests. Also use when a
-  skill's guidance does not match what the repo actually contains, or when the same feature has
-  to be built in more than one Dotkernel project.
+  Use when a convention might differ between Dotkernel projects. It finds whether this is
+  Dotkernel API, Admin, Frontend, Light, Queue or a derived project, and what that means for
+  handler naming, authorization config, responses, forms, templates, documentation and tests.
+  Also use when a skill's guidance does not match what the repo actually contains, or when the
+  same feature has to be built in more than one Dotkernel project.
 ---
 
 # Which project am I in, and what changes?
@@ -96,7 +95,7 @@ Both contain the same `Core\` modules over one database.
 For a feature in these two projects, put the entity, the repository and the shared service in `Core` **once**.
 Each project gets its own handlers, routes, authorization entries and presentation.
 When you change a `Core` signature, you change it for each project on that database.
-Before you change it, examine the other projects, and tell the user about the change (see `dotkernel-core-submodule`).
+Before you change it, examine the other projects, and tell the user about the change (see `dotkernel-module-structure`).
 
 Frontend keeps its own entities and migrations.
 Thus, a feature in Frontend and API means two models of the same data.

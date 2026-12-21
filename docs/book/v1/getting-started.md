@@ -48,29 +48,19 @@ But the merge still overwrites the files that have the same name.
 If the target project already has its own `.claude/settings.json` or `.claude/commands/`, merge the files manually.
 Do not run the copy without a check.
 
-## Add the `CLAUDE.md` block
+## No `CLAUDE.md` block is necessary
 
-Three behaviors need a short block in the *project's own* `CLAUDE.md`:
+The copy installs `.claude/rules/dotboost/`.
+Claude Code loads its rule files at the start of each session.
+They hold the dependency policy, the writing style, the feature-docs check and the QA gate.
+Thus, you do not paste anything into the `CLAUDE.md` of the project.
+For more information, see [Rules](rules.md).
 
-- the dependency policy in `dotkernel-package-status`
-- the feature-docs check
-- the writing style in `dotkernel-writing-style`
+An earlier version of Dotboost told you to paste these blocks into the `CLAUDE.md` of the project.
+If you did this, remove the blocks, because the rule files now contain them.
 
-Without the block, these behaviors are only loadable.
-With the block, they become proactive.
-For more information, see [Architecture Overview](architecture.md#the-claudemd-contract) and [Package Status](skills/dotkernel-package-status.md).
-
-All Dotkernel projects and packages write prose in ASD-STE100 Simplified Technical English.
-Paste this block to make the `dotkernel-writing-style` skill always active:
-
-```markdown
-## Writing style
-
-Write all prose in ASD-STE100 Simplified Technical English.
-This includes chat answers, commit and tag messages, MR/PR descriptions, Markdown files, code comments, docblock descriptions, exception messages, CLI output and OpenAPI descriptions.
-Do not apply it to the code itself: identifiers, keywords, syntax and docblock tags stay as they are.
-Load the `dotkernel-writing-style` skill before you write any of this prose.
-```
+To update Dotboost later, delete `.claude/rules/dotboost/` first, and then copy the payload again.
+Thus, a rule that the new version removes does not stay in the project.
 
 ## Optional: markdown linting
 
@@ -89,7 +79,7 @@ Thus, `.claude/` stays drop-in for projects that have no Node toolchain.
 ## Verify
 
 Start Claude Code in the project, and run `/help`.
-You should see `dk-bootstrap`, `dk-module`, `dk-route`, `dk-trace`, `dk-test`, `dk-document`, `dk-check`, `dk-deprecate`, `dk-review`, `dk-hygiene`.
+You should see `dk-route`, `dk-trace`, `dk-test`, `dk-document`, `dk-check`, `dk-deprecate`, `dk-review`, `dk-hygiene`.
 The session-start hook should start with a short briefing.
 The briefing shows the detected project variant, the root namespace and the authorization style.
 It flags a guard policy that leaves unlisted routes public.

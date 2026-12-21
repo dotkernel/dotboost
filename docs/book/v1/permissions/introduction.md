@@ -26,10 +26,11 @@ It cannot make Claude ignore a `deny` rule in `settings.json`.
 ## Personal overrides
 
 The `ask` and `allow` tiers are default values that we selected, not fixed policy.
-To change them for each machine without a change to the shared file, see [Customization](customization.md).
+A local `settings.local.json` can add rules for one machine, but it cannot relax a shared `ask` or `deny` rule.
+See [Customization](customization.md).
 
 ## Other controls: the hooks
 
-For some commands, the `ask` tier suggests a prompt only, but `guard-bash.sh` blocks them.
-The hook can see into compound Bash commands, and a permission glob cannot.
+`guard-bash.sh` blocks the same groups of commands as the `deny` tier.
+The hook also catches short forms such as `composer req`, and a prefix rule does not match them.
 See [Guardrails vs. Permissions](../hooks/guardrails-vs-permissions.md).

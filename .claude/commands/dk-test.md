@@ -1,7 +1,8 @@
 ---
 description: Write and run tests for a module, route or class
+disable-model-invocation: true
 argument-hint: <class, route or module>
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(composer test), Bash(php ./vendor/bin/phpunit:*), Bash(composer cs-fix), Bash(composer cs-check), Bash(composer static-analysis)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(composer test), Bash(php ./vendor/bin/phpunit *), Bash(composer cs-fix), Bash(composer cs-check), Bash(composer static-analysis)
 ---
 
 <!-- markdownlint-disable-file MD041 --><!-- command format is frontmatter then prose; no heading -->

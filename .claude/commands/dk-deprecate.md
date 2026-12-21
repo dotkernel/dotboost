@@ -1,5 +1,6 @@
 ---
 description: Apply the evolution pattern to a breaking change (sunset, not /v2)
+disable-model-invocation: true
 argument-hint: <handler, route or field> — what is changing and why
 allowed-tools: Read, Grep, Glob, Edit, Bash(composer cs-check), Bash(composer test)
 ---

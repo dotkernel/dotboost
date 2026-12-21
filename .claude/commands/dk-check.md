@@ -1,6 +1,7 @@
 ---
 description: Run the full QA gate and fix the problems that it reports
-allowed-tools: Read, Grep, Glob, Edit, Bash(composer cs-fix), Bash(composer cs-check), Bash(composer static-analysis), Bash(composer test), Bash(composer check), Bash(git status:*), Bash(git diff:*)
+disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, Edit, Bash(composer cs-fix), Bash(composer cs-check), Bash(composer static-analysis), Bash(composer test), Bash(composer check), Bash(git status *), Bash(git diff *)
 ---
 
 <!-- markdownlint-disable-file MD041 --><!-- command format is frontmatter then prose; no heading -->

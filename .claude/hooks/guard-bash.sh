@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # PreToolUse guard for Bash commands in Dotkernel projects.
-# Catches installs and destructive git even when hidden inside compound commands
-# ("cd x && composer require y"), which path-based permission rules cannot see.
+# Claude Code applies deny rules to each subcommand of a compound command, but each
+# rule matches a fixed prefix. This hook also catches spellings that a prefix does not
+# match, for example short forms (composer req) and options before the verb
+# (composer -d app require).
 # Quoted arguments, comments and heredoc bodies are data and are not matched, so
 # grep "rm -rf" docs/ is allowed. Quoted code is still checked: the script after a -c
 # option (sh -c "..."), the arguments of eval, ssh and watch, and a heredoc or
@@ -204,7 +206,7 @@ case " $norm " in
 esac
 
 case " $norm " in
-  *"git push"*|*"git reset --hard"*|*"git clean -"*|*"git checkout -- "*|\
+  *"git push"*|*"git reset --hard"*|*"git clean -"*|\
   *"git submodule"*|*"git filter-branch"*|*"git rebase"*)
     block "Destructive or publishing git operations are mine to run." ;;
 esac
@@ -234,7 +236,9 @@ esac
 
 case " $norm " in
   *"doctrine-migrations migrate"*|*"doctrine-migrations execute"*|\
-  *"fixtures:execute"*|*"schema:drop"*|*"schema:update"*)
+  *"migrations:migrate"*|*"migrations:execute"*|\
+  *"fixtures:execute"*|*"schema:drop"*|*"schema:update"*|\
+  *"schema-tool:drop"*|*"schema-tool:update"*)
     block "Database-mutating commands need my approval. Show me the command and what it will change." ;;
 esac
 

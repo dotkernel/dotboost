@@ -68,7 +68,8 @@ This detection also helps you to confirm the variant that you think you are in.
 1. **Register the module.**
    dot-maker creates the `ConfigProvider` and shows what to add.
    You must still add the entry to `config/config.php`.
-   You must also add the PSR-4 entries to `composer.json`, which needs user approval.
+   The PSR-4 entries in `composer.json` are also necessary.
+   A deny rule and `guard-protected-paths.sh` block each edit to that file, so give the user the exact entries to add.
 2. **Configure authorization.**
    Add each new route name to the authorization config of this project.
    API: `authorization.global.php`.

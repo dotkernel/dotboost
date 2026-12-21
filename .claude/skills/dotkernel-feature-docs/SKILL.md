@@ -1,12 +1,11 @@
 ---
 name: dotkernel-feature-docs
 description: >
-  Use when you write down what a feature does and why in a Dotkernel project. This includes after
-  building or changing a route, module, command or entity, and when asked to document a feature,
-  write release notes, record a decision, explain an endpoint to another developer, or bring an
-  existing feature doc back in line with the code. Also use when a feature exists but nothing
-  outside the code explains it, when a doc still describes behaviour that has since changed, and
-  before adding behaviour to an area that already has a feature doc.
+  Use when you write down what a feature does and why in a Dotkernel project: after you build or
+  change a route, module, command or entity, or when asked to document a feature, write release
+  notes, record a decision or explain an endpoint to another developer. Also use when a feature
+  doc no longer agrees with the code, and before you add behaviour to an area that already has a
+  feature doc.
 ---
 
 # Feature documentation

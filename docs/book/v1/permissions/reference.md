@@ -28,16 +28,21 @@ Claude Code applies `Edit` rules to each file-editing tool, and also to `Write`.
 
 `Bash` denies:
 
-- `composer require`/`remove`/`update`/`install`/`global`
-- the `npm`/`yarn`/`pnpm` install and removal verbs
-- `git push`, `git reset --hard`, `git clean`, `git submodule`
+- `composer require`/`remove`/`update`/`install`/`global`, and `composer development-enable`/`development-disable`
+- the `npm`/`yarn`/`pnpm` install and removal verbs, and `pip install`
+- `git push`, `git reset --hard`, `git clean`, `git submodule`, `git rebase`, `git filter-branch`
 - `rm -rf`
+- `doctrine-migrations migrate`/`execute`, also by the full names `migrations:migrate`/`migrations:execute`
+- `fixtures:execute`, `orm:schema-tool:drop` and `orm:schema-tool:update` through `bin/doctrine`
+
+The rules use the space form, for example `Bash(git push *)`.
+The [Claude Code permissions docs](https://code.claude.com/docs/en/permissions) say that the older form `Bash(git push:*)` matches the same commands.
 
 ## Ask first
 
-- `doctrine-migrations`, `bin/doctrine`, `bin/cli.php`
+- the other `doctrine-migrations` and `bin/doctrine` commands, `bin/cli.php`
 - `mysql`/`mariadb`
-- `git commit`/`add`/`checkout`/`rebase`/`merge`
+- `git commit`/`add`/`merge`
 - `config/pipeline.php`, `config/config.php`, the authorization config
 - `phpcs.xml`/`phpstan.neon`/`phpunit.xml`
 - `.github/`, `CHANGELOG.md`, `SECURITY.md`, the project README
@@ -52,4 +57,7 @@ Claude Code applies `Edit` rules to each file-editing tool, and also to `Write`.
 - `php -l`, `php -v`, `php -m`
 - `date +%F`
 - read-only git: `status`, `diff`, `log`, `show`, `branch`, `ls-files`, `config --get`
+- `git checkout -- <path>`.
+  This command discards the changes in `<path>` that are not committed.
+  No rule matches the other `git checkout` commands, so the active permission mode decides if Claude Code shows a prompt
 - edits under `docs/features/` and `documentation/features/`
