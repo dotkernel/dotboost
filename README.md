@@ -5,46 +5,36 @@ It supports API, Admin, Frontend, Light, Queue, and each project derived from on
 Each skill first detects the variant, then applies the matching dialect.
 
 This repository is not a Dotkernel project.
-Its full payload is the `.claude/` directory: settings, hooks, a status line, a review subagent, ten `/dk-*` commands and nineteen skills.
+Its full payload is the `.claude/` directory: settings, hooks, a status line, rules, a review subagent, eight `/dk-*` commands and eighteen skills.
 To install it, copy that directory into the Dotkernel project that you work on.
 
 Maintained by Borsan Sergiu.
 
-## Add this to your project's CLAUDE.md
+## Rules that always load
 
-**dotboost** ships the `dotkernel-package-status` skill, which holds the dependency policy.
-But the `description:` of a skill is only a hint.
-It decides whether the skill *can* load, not whether Claude stops to think before it names a package.
-The rule that makes Claude use the skill must always be loaded, so it must be in the `CLAUDE.md` of your project.
-Paste this block there:
+The `description:` of a skill is only a hint.
+It decides whether the skill *can* load, not whether Claude uses the skill when nobody asks for it.
+For this reason, **dotboost** ships rule files in `.claude/rules/dotboost/`.
+Claude Code loads each rule file that has no `paths:` frontmatter at the start of each session, with the same priority as `.claude/CLAUDE.md`.
+Thus, you do not paste anything into the `CLAUDE.md` of your project.
 
-```markdown
-## Dependency policy
+| File | What it makes Claude do |
+| --- | --- |
+| `dependency-policy.md` | Follow the dependency ladder, and load `dotkernel-package-status` before it suggests a package |
+| `writing-style.md` | Write all prose in ASD-STE100 Simplified Technical English, and load `dotkernel-writing-style` first |
+| `feature-docs.md` | Read the feature doc of an area before a change, and update that doc after the change |
+| `qa-gate.md` | Run `composer check` before it says that a change is done, and show the result |
 
-Use this order of preference, and stop at the first match: **already in composer.lock** -> **`dotkernel/*`** -> **`laminas/*` / `mezzio/*`** -> vetted `symfony|doctrine|psr|league` package -> hand-rolled code.
+`.claude/rules/dotboost/paths/` holds path-scoped rules.
+Each of these rules has a `paths:` list in its frontmatter.
+Claude Code loads the rule when Claude reads, writes or edits a file that matches the list.
+The rule tells Claude which skill to load for that file, for example `dotkernel-doctrine-entities` for a file under `Entity/`.
+Claude Code does not load a path-scoped rule when a shell command, such as `sed -i`, changes the file.
 
-- Never name a package from memory.
-  Verify it against `composer.lock`, or against the `dotkernel/*` listing published at <https://www.dotkernel.com/dotkernel-packages.json>.
-  Say that any other name is unverified.
-- Never run `composer require` in an upstream Dotkernel repository.
-  Present a proposal.
-  The user decides.
-- Before you suggest a package, use the `dotkernel-package-status` skill.
-  This also applies to implicit suggestions: "how do I send mail from here?" is a package question.
-```
-
-Dotkernel projects and packages also write all prose in ASD-STE100 Simplified Technical English.
-The `dotkernel-writing-style` skill holds the rules, but it loads only when its description matches the task.
-Paste this block into the same `CLAUDE.md` to make the rule always active:
-
-```markdown
-## Writing style
-
-Write all prose in ASD-STE100 Simplified Technical English.
-This includes chat answers, commit and tag messages, MR/PR descriptions, Markdown files, code comments, docblock descriptions, exception messages, CLI output and OpenAPI descriptions.
-Do not apply it to the code itself: identifiers, keywords, syntax and docblock tags stay as they are.
-Load the `dotkernel-writing-style` skill before you write any of this prose.
-```
+An earlier version of **dotboost** told you to paste the dependency policy, writing style and feature docs blocks into your `CLAUDE.md`.
+If you did this, remove these blocks, because the rule files now contain them.
+To turn off one rule, delete its file from `.claude/rules/dotboost/`.
+To see the instruction files that loaded in a session, run `/context all`.
 
 Note these three facts about the dependency policy:
 
@@ -123,8 +113,9 @@ These files go into the project:
 ├── markdownlint.jsonc             the markdown rule set, passed to markdownlint-cli2 via --config
 ├── hooks/                         six bash hooks (guards, normaliser, php -l, markdownlint, briefing)
 ├── agents/                        the review subagent
-├── commands/                      the ten /dk-* commands
-└── skills/                        nineteen dotkernel-* skills
+├── commands/                      the eight /dk-* commands
+├── rules/dotboost/                always-on rules, and path-scoped rules in paths/
+└── skills/                        eighteen dotkernel-* skills
 ```
 
 Optionally, make a file for personal overrides that stay out of git:
@@ -143,6 +134,8 @@ Do not run the `cp -r` without a check.
 To update **dotboost** later, run the full installation again on top of the existing files.
 You lose all the changes that you made in the copy in the project.
 For this reason, put personal changes in `settings.local.json`.
+Before the update, delete `.claude/rules/dotboost/`.
+Thus, a rule that the new version removes does not stay in the project.
 
 ### Optional: markdown linting
 
@@ -196,11 +189,15 @@ For a guarantee at the OS level, use the sandbox that the [Claude Code permissio
 
 **Never run.** These rules are Bash denies:
 
-- `composer require`/`remove`/`update`/`install`/`global`, the `npm`/`yarn`/`pnpm` install and removal verbs, `git push`, `git reset --hard`, `git clean`, `git submodule`, `rm -rf`.
+- `composer require`/`remove`/`update`/`install`/`global`, and `composer development-enable`/`development-disable`
+- the `npm`/`yarn`/`pnpm` install and removal verbs, and `pip install`
+- `git push`, `git reset --hard`, `git clean`, `git submodule`, `git rebase`, `git checkout --`, `git filter-branch`
+- `rm -rf`
+- the commands that change the database: `doctrine-migrations migrate`/`execute` (also by the full names `migrations:migrate`/`migrations:execute`), and `fixtures:execute`, `orm:schema-tool:drop` and `orm:schema-tool:update` through `bin/doctrine`
 
 **Ask first**, and **allowed outright**:
 
-- **ask**: `doctrine-migrations`, `bin/doctrine`, `bin/cli.php`, `mysql`/`mariadb`, `git commit`/`add`/`checkout`/`rebase`/`merge`, `config/pipeline.php`, `config/config.php`, the authorization config, `phpcs.xml`/`phpstan.neon`/`phpunit.xml`, `.github/`, `CHANGELOG.md`, `SECURITY.md`, and the project's own `README.md`.
+- **ask**: the other `doctrine-migrations` and `bin/doctrine` commands, `bin/cli.php`, `mysql`/`mariadb`, `git commit`/`add`/`checkout`/`merge`, `config/pipeline.php`, `config/config.php`, the authorization config, `phpcs.xml`/`phpstan.neon`/`phpunit.xml`, `.github/`, `CHANGELOG.md`, `SECURITY.md`, and the project's own `README.md`.
 - **allow**:
     - the `composer` QA scripts (`check`, `cs-check`, `cs-fix`, `static-analysis`, `test`), and also `clear-config-cache`, `development-status` and `dump-autoload`
     - `php ./vendor/bin/{phpcs,phpcbf,phpstan,phpunit}`, only with the `php ./` prefix.
@@ -211,29 +208,28 @@ For a guarantee at the OS level, use the sandbox that the [Claude Code permissio
     - read-only git (`status`, `diff`, `log`, `show`, `branch`, `ls-files`, `config --get`)
     - edits under `docs/features/` and `documentation/features/`
 
-The `ask` and `allow` tiers are a personal preference.
-To override one of them on a machine, use `.claude/settings.local.json`.
-This file layers on top of the shared file, and git ignores it.
-Never override the tiers in the shared file.
+The `ask` and `allow` tiers are default values that the team can change.
+`.claude/settings.local.json` layers on top of the shared file, and git ignores it.
+Claude Code combines the rules from both files, and checks `deny`, then `ask`, then `allow`.
+Thus a local `allow` removes a prompt only for a command that no shared `ask` or `deny` rule matches.
+A local `ask` or `deny` makes a command stricter for you.
+To change a shared `ask` rule, edit `settings.json` for the whole team, not for your own preference.
 
-### Where the hooks are stricter than the tiers
+### The hooks and the tiers
 
-`guard-bash.sh` refuses some commands that `settings.json` only marks as **ask**.
-This is intentional, because the hook sees compound commands that the permission globs cannot see.
-But as a result, the prompt that you expect from the `ask` tier never appears.
-You get a refusal instead:
+`guard-bash.sh` and the Bash denies in `settings.json` block the same groups of commands.
+Claude Code applies a deny rule to each subcommand of a compound command, so both layers block `cd src && composer require foo`.
+But a permission rule matches a fixed prefix.
+The hook also finds short forms (`composer req`) and options before the verb (`composer -d app require`).
+The hook also blocks `mkfs` and `chmod -R 777`.
 
-| Command | `settings.json` says | `guard-bash.sh` does |
-| --- | --- | --- |
-| `git rebase` | ask | blocks |
-| `doctrine-migrations migrate` / `execute` | ask | blocks |
-| `fixtures:execute`, `schema:drop`, `schema:update` | ask, via `bin/doctrine` | blocks |
-| `git checkout --` | ask, via `git checkout` | blocks |
-| `composer development-enable` / `-disable` | — | blocks |
-| `pip install`, `git filter-branch` | — | blocks |
+Some of the denied commands change the database, write the git history again or discard work that is not committed.
+Others install packages or change the committed config state.
+A prompt is not sufficient for them, because a person can approve a prompt without attention.
+All the items under `ask` (commits, `mysql`, the config files and the QA files) prompt as documented.
 
-All other items under `ask` (commits, `mysql`, the config files and the QA files) prompt as documented.
-To allow one of the blocked commands again, edit the hook.
+To allow a denied command again, remove it from `deny` in `settings.json` and from `guard-bash.sh`.
+Make this change on purpose.
 A less strict `settings.local.json` does not change the behavior of the hook.
 
 ## Status line
@@ -292,8 +288,8 @@ In PhpStorm, set *Editor → Code Style → Line separator = Unix (\n)*, *File E
 Start Claude Code in the project:
 
 ```text
-/help        # commands: dk-bootstrap, dk-module, dk-route, dk-trace, dk-test, dk-document,
-             #           dk-check, dk-deprecate, dk-review, dk-hygiene
+/help        # commands: dk-route, dk-trace, dk-test, dk-document, dk-check,
+             #           dk-deprecate, dk-review, dk-hygiene
 ```
 
 The session-start hook should start with a short briefing.
@@ -301,12 +297,16 @@ The briefing shows the detected variant, the root namespace and the authorizatio
 It flags a guard policy that leaves unlisted routes public.
 It also shows which config files are still missing.
 
-Each skill loads because of its own `description:` frontmatter.
+Each skill loads because of its own `description:` frontmatter, or because a rule tells Claude to load it.
 No routing table tells Claude which skill to select.
 Ask *"where does a new Doctrine entity go?"*.
 Claude should load `dotkernel-module-structure`, and not answer from general framework knowledge.
 
-When the `CLAUDE.md` block is in place, ask *"how do I send mail from here?"*.
+Ask Claude to add a column to an existing entity.
+When Claude opens the entity file, the `paths/persistence.md` rule loads.
+Claude should then load `dotkernel-doctrine-entities`.
+
+Ask *"how do I send mail from here?"*.
 This question does not name a package.
 Claude should load `dotkernel-package-status` and follow the ladder.
 It should grep `composer.lock` first, and then fetch the dotkernel.com listing.
@@ -318,8 +318,8 @@ Test the guardrails:
    `guard-protected-paths.sh` blocks the edit.
 2. Ask Claude to add a package to `composer.json`.
    The same hook blocks the edit, and Claude should propose the change in chat instead.
-3. Then ask Claude to run `cd src && composer require foo`.
-   `guard-bash.sh` catches installs inside compound commands, which path-based permission rules cannot see.
+3. Then ask Claude to run `cd src && composer req foo`.
+   No deny rule matches the short form `req`, so this test shows that `guard-bash.sh` blocks the install.
 
 ## What's here
 
@@ -333,8 +333,9 @@ README.md                                       this file
 .claude/markdownlint.jsonc                      markdown rule set for markdown-lint.sh (--config)
 
 .claude/hooks/guard-protected-paths.sh          PreToolUse (Edit/Write): blocks vendor/, node_modules/,
-                                                migrations, data/cache|lock|oauth/, log/,
-                                                public/uploads/, dependency manifests, tool caches,
+                                                migrations, data/cache|lock|oauth/, log/ and
+                                                public/uploads/ at the project root, dependency
+                                                manifests, tool caches,
                                                 .git/ internals, and binary or key material
                                                 (*.png, *.zip, *.phar, *.key, *.pem). A blocked
                                                 *.local.php edit is refused with a pointer to its
@@ -354,8 +355,14 @@ README.md                                       this file
 
 .claude/agents/dotkernel-reviewer.md            review subagent (keeps the main context clean)
 
-.claude/commands/dk-bootstrap.md                fresh clone → running install
-.claude/commands/dk-module.md                   plan a new module (dot-maker first)
+.claude/rules/dotboost/dependency-policy.md     always loaded: the dependency ladder
+.claude/rules/dotboost/writing-style.md         always loaded: ASD-STE100 for all prose
+.claude/rules/dotboost/feature-docs.md          always loaded: read and update feature docs
+.claude/rules/dotboost/qa-gate.md               always loaded: composer check before "done"
+.claude/rules/dotboost/paths/*.md               loaded with a matching file: the skill for Core,
+                                                entities, handlers, module wiring, input,
+                                                responses, OpenAPI, config and tests
+
 .claude/commands/dk-route.md                    add a fully wired endpoint or page
 .claude/commands/dk-trace.md                    trace a request through pipeline → handler → response
 .claude/commands/dk-test.md                     write and run tests
@@ -366,7 +373,8 @@ README.md                                       this file
 .claude/commands/dk-hygiene.md                  encoding / line-ending audit
 
 .claude/skills/dotkernel-project-variants/       detect API vs Admin vs Frontend vs Light vs Queue
-.claude/skills/dotkernel-module-structure/       where code goes, application module vs Core, wiring
+.claude/skills/dotkernel-module-structure/       where code goes, application module vs Core, wiring,
+                                                 Core layering rules and git submodule mechanics
 .claude/skills/dotkernel-handler-naming/         both naming dialects, routes, authorization keys
 .claude/skills/dotkernel-api-endpoint/           API-only endpoint rules and the end-to-end checklist
 .claude/skills/dotkernel-doctrine-entities/      entities, enums + DBAL types, repositories, migrations
@@ -378,7 +386,6 @@ README.md                                       this file
 .claude/skills/dotkernel-evolution-pattern/      sunset headers instead of versioning
 .claude/skills/dotkernel-security/               auth, authorization, secrets, CORS, dependencies
 .claude/skills/dotkernel-dot-maker/              composer make … and the manual steps after it
-.claude/skills/dotkernel-core-submodule/         Core layering rules and git submodule mechanics
 .claude/skills/dotkernel-psr-standards/          PSR-1/3/4/6/7/11/12/15/16/17 as applied here
 .claude/skills/dotkernel-qa-gate/                cs-check, static analysis, tests, forbidden "fixes"
 .claude/skills/dotkernel-troubleshooting/        symptom → cause table
@@ -391,6 +398,11 @@ README.md                                       this file
 ```
 
 Each skill directory contains a `SKILL.md` and nothing else.
+
+Each command has `disable-model-invocation: true` in its frontmatter.
+Thus, only you can start a command, and its description does not use context in each session.
+`/dk-review` also has `context: fork` and `agent: dotkernel-reviewer`.
+Thus, the review and its skills run in the context of the subagent, not in your session.
 
 ## Feature documentation
 
@@ -414,25 +426,18 @@ Both paths are in the `allow` tier, because prose in a docs directory is the wri
 The frontmatter is necessary for the review.
 `/dk-review` greps the `routes:` and `handlers:` of each doc to decide whether a doc covers a new route in the diff.
 It reports a missing or stale doc as *Should fix*.
-`/dk-review` never writes a doc, because that command is read-only by design.
+`/dk-review` never writes a doc.
+It runs in the `dotkernel-reviewer` subagent, and that subagent has no `Edit` or `Write` tool.
 It tells you to run `/dk-document` instead.
 
-The part that writes the docs is a command, so it runs only when you ask for it.
-You can also make Claude *read* the docs before it rebuilds something that already exists.
-To do this, add this block to the `CLAUDE.md` of your project, next to the dependency policy block:
-
-```markdown
-## Feature docs
-
-Before you add or change behaviour, examine `docs/features/` (or `documentation/features/`) for a doc about that area.
-If a doc exists, read it.
-After the change, update that doc, or write a new doc with `/dk-document`.
-A doc that does not agree with the code is a bug in the doc.
-```
+The part that writes new docs is a command with `disable-model-invocation: true`, so it runs only when you ask for it.
+The `.claude/rules/dotboost/feature-docs.md` rule makes Claude *read* the docs before it rebuilds something that already exists.
+After a change, the rule makes Claude update the existing doc.
+When no doc covers the change, Claude tells you to run `/dk-document`.
 
 The session-start hook shows the directory and the number of docs.
-Thus, the files are at least easy to find without the block.
-The block is what makes Claude read them.
+Thus, the files are easy to find.
+The rule is what makes Claude read them.
 
 ## A note on the PostToolUse hooks
 
@@ -448,15 +453,20 @@ When a linter cannot run, it skips its check and does not fail.
 `markdown-lint.sh` skips its check when it cannot find `markdownlint-cli2`, or when `.claude/markdownlint.jsonc` is absent.
 A project that does not use the markdown rule set gets no output from the hook.
 
-If you see "string not found" errors on consecutive edits to one file, move `normalize-file.sh` from `PostToolUse` to the `Stop` event.
-Then it runs one time per turn, not one time per edit.
+If you see "string not found" errors on consecutive edits to one file, remove the `normalize-file.sh` entry from `PostToolUse`.
+Then run `/dk-hygiene` before you commit, to fix the same problems one time.
+Do not move the hook to the `Stop` event.
+A `Stop` hook gets no file path, so the script does nothing there.
 
 ## Verify against current docs
 
 The `.claude/settings.json` schema and the hook event names of Claude Code change more quickly than most things.
-If a permission rule or a hook has no effect, check <https://docs.claude.com/en/docs/claude-code/overview>.
+If a permission rule or a hook has no effect, check the [settings](https://code.claude.com/docs/en/settings), [permissions](https://code.claude.com/docs/en/permissions) and [hooks](https://code.claude.com/docs/en/hooks) docs.
 Especially, check the glob syntax that `permissions.deny` accepts, and whether your version has `permissions.ask`.
-The hooks are the stricter layer, because they see inside compound commands and the permission globs cannot.
+The rules use the space form `Bash(git push *)`.
+The docs say that the older form `Bash(git push:*)` matches the same commands.
+If a rule file or a command frontmatter key has no effect, check the [memory](https://code.claude.com/docs/en/memory) and [skills](https://code.claude.com/docs/en/skills) docs.
+The hooks are the stricter layer, because they also catch short forms that a prefix rule does not match.
 But the hooks match the command text, and they do not parse the shell.
 Thus, an unusual spelling can still get past the two layers.
 
@@ -467,6 +477,8 @@ When a review finds the same mistake two times, a skill is missing a line.
 It is not a problem in Claude.
 Skill **descriptions** control which skill loads.
 If a skill does not trigger, write its description with the words that you actually type, not with the words of the documentation.
+If a skill applies to one type of file, also add a path-scoped rule for it in `.claude/rules/dotboost/paths/`.
+All the skill descriptions load in each session, so keep each description short.
 
 `dotkernel-package-status` has nothing to refresh, because it reads the dotkernel.com listing live.
 If an entry in the listing is wrong, report it against `dotkernel/dotkernel.com`.
@@ -476,3 +488,8 @@ Before you adapt **dotboost** to a new Dotkernel project, use an hour to read th
 In that hour, correct the skills against what the repository actually contains.
 A skill that comes from framework docs and not from the codebase gives wrong answers with confidence.
 Such a skill is worse than no skill.
+
+A Claude Code [plugin](https://code.claude.com/docs/en/plugins/overview) can contain skills, commands, agents and hooks, and it can get versioned updates.
+But the plugin docs do not list permission rules, a status line or rule files as plugin components.
+Thus, a plugin cannot replace the copy of `.claude/`, and **dotboost** does not ship as a plugin.
+Before you change this decision, read the current plugin docs.

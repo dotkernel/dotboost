@@ -4,10 +4,12 @@ A skill is a directory under `.claude/skills/` that contains a `SKILL.md` file.
 The file has frontmatter (`name`, `description`) and a body with instructions.
 There is no central routing table.
 Claude Code loads a skill automatically when its `description:` matches the work in the current conversation.
-Thus the description is the only activation mechanism.
+A [rule](../rules.md) can also tell Claude to load a skill: in each session, or when Claude opens a file that matches.
+Apart from the rules, the description is the only activation mechanism.
 A skill with a vague or narrow description never loads, and you get no message and no error to debug.
+All the descriptions load in each session, so keep each description short.
 
-Dotboost has nineteen skills, all `dotkernel-*`.
+Dotboost has eighteen skills, all `dotkernel-*`.
 Each skill covers one part of the Dotkernel conventions.
 One of them, `dotkernel-package-status`, controls each package decision.
 It has sufficient detail for [its own page](dotkernel-package-status.md).
@@ -26,4 +28,4 @@ See [Maintaining This](../maintaining.md).
 
 ## Full list
 
-[Reference](reference.md) puts all nineteen skills in groups by theme, with a one-line trigger description for each skill.
+[Reference](reference.md) puts all eighteen skills in groups by theme, with a one-line trigger description for each skill.

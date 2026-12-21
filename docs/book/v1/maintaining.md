@@ -10,6 +10,17 @@ If a skill does not load, make its `description:` include the words that develop
 Do not use only the words from the official documentation.
 See [Skills Introduction](skills/introduction.md#reading-a-trigger-description).
 
+All the skill descriptions load in each session, so keep each description short.
+If a skill applies to one type of file, also add a path-scoped rule for it in `.claude/rules/dotboost/paths/`.
+See [Rules](rules.md).
+
+## Distribution as a plugin
+
+A Claude Code [plugin](https://code.claude.com/docs/en/plugins/overview) can contain skills, commands, agents and hooks, and it can get versioned updates.
+But the plugin docs do not list permission rules, a status line or rule files as plugin components.
+Thus, a plugin cannot replace the copy of `.claude/`, and Dotboost does not ship as a plugin.
+Before you change this decision, read the current plugin docs.
+
 ## Keep each skill's scope accurate
 
 Each `SKILL.md` has an `Applies to` block immediately under its title.

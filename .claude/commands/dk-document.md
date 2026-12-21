@@ -1,7 +1,8 @@
 ---
 description: Write or update the feature doc for a change
+disable-model-invocation: true
 argument-hint: <feature name or route> [--update]
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(date +%F)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git status *), Bash(git diff *), Bash(git log *), Bash(date +%F)
 ---
 
 <!-- markdownlint-disable-file MD041 --><!-- command format is frontmatter then prose; no heading -->

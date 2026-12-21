@@ -19,7 +19,7 @@ Applies to
 ```
 
 In the stock API and Admin, all the code in this skill is in the `Core` layer, in `src/Core/src/<Module>/src/`.
-The migrations are in `src/Core/src/App/src/Migration/` (see `dotkernel-core-submodule`).
+The migrations are in `src/Core/src/App/src/Migration/` (see `dotkernel-module-structure`).
 The stock Frontend also uses Doctrine.
 But it keeps entities in its own modules and migrations in `data/doctrine/migrations/`.
 In the Frontend, use its layout, not the paths in this skill.

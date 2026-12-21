@@ -24,6 +24,7 @@ nav:
           - "Hooks Reference": v1/hooks/reference.md
           - "Guardrails vs. Permissions": v1/hooks/guardrails-vs-permissions.md
       - Workflows:
+          - "Rules": v1/rules.md
           - "Commands": v1/commands/introduction.md
           - "Commands Reference": v1/commands/reference.md
           - "Skills": v1/skills/introduction.md

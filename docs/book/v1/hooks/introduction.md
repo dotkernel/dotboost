@@ -23,13 +23,16 @@ Then the next targeted edit in the same turn can fail.
 Do the bulk formatting at the end of a task, with `composer cs-fix` or `/dk-check`.
 
 [Reference](reference.md) gives the full behavior of each hook.
-In some cases, a hook blocks a command that the permission tiers only mark `ask`.
-For these cases, see [Guardrails vs. Permissions](guardrails-vs-permissions.md).
+`guard-bash.sh` blocks the same groups of commands as the `deny` tier, and it also catches short forms that a prefix rule does not match.
+See [Guardrails vs. Permissions](guardrails-vs-permissions.md).
 
 ## Failure mode: consecutive edits to one file
 
 You can see "string not found" errors on consecutive edits to the same file.
 The usual cause is `normalize-file.sh`.
 It writes the file again between edits, and Claude's copy in memory becomes incorrect.
-Move the hook from `PostToolUse` to the `Stop` event.
-Then it runs one time for each turn, not one time for each edit.
+
+To stop the errors, remove the `normalize-file.sh` entry from `PostToolUse` in `settings.json`.
+Then run `/dk-hygiene` before you commit, to fix the same problems one time.
+Do not move the hook to the `Stop` event.
+A `Stop` hook gets no file path, so the script does nothing there.

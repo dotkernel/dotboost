@@ -25,23 +25,26 @@ The frontmatter of each feature doc has `routes:` and `handlers:`.
 `/dk-review` greps these keys to find whether a doc describes each new route in the current diff.
 It reports a doc that is missing or out of date as *Should fix*.
 `/dk-review` never writes a doc itself.
-It is read-only by design, and it tells you to run `/dk-document`.
+It runs in the `dotkernel-reviewer` subagent, which has no `Edit` or `Write` tool.
+It tells you to run `/dk-document`.
 
 ## Make Claude read the docs before a change
 
-Claude writes a doc only when you ask for it.
-You can make Claude look for an existing doc before it adds or changes behaviour in that area.
-To do this, add this block to the `CLAUDE.md` of the project:
+Claude writes a new doc only when you ask for it.
+`/dk-document` has `disable-model-invocation: true`, so Claude cannot start it on its own.
+The `.claude/rules/dotboost/feature-docs.md` rule loads in each session.
+It makes Claude look for an existing doc before it adds or changes behaviour in that area:
 
 ```markdown
-## Feature docs
+# Feature docs
 
 Before you add or change behaviour, examine `docs/features/` (or `documentation/features/`) for a doc about that area.
 If a doc exists, read it.
-After the change, update that doc, or write a new doc with `/dk-document`.
+After the change, update that doc.
+If no doc covers the change, tell the user to run `/dk-document`.
 A doc that does not agree with the code is a bug in the doc.
 ```
 
 The session-start hook always prints the directory and the number of docs.
-Thus Claude can find the files without this block.
-But the block makes Claude actually *read* them.
+Thus Claude can find the files without this rule.
+But the rule makes Claude actually *read* them.

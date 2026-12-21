@@ -49,7 +49,7 @@ fi
 if command -v git >/dev/null 2>&1 \
   && [ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" = true ]; then
   eol_bad=$(git ls-files --eol 2>/dev/null | grep -c 'w/crlf' || true)
-  [ "${eol_bad:-0}" -gt 0 ] && echo "- WARNING: ${eol_bad} tracked file(s) have CRLF in the worktree; run /dk-hygiene"
+  [ "${eol_bad:-0}" -gt 0 ] && echo "- WARNING: ${eol_bad} tracked file(s) have CRLF in the worktree; suggest /dk-hygiene to the user"
   top=$(git rev-parse --show-toplevel 2>/dev/null)
   if [ -f "$top/.gitmodules" ]; then
     subs=$(git config -f "$top/.gitmodules" --get-regexp '^submodule\..*\.path$' 2>/dev/null \
@@ -65,7 +65,7 @@ fi
 
 # --- setup completeness ---
 [ -f composer.json ] && [ ! -d vendor ] \
-  && echo "- vendor/ missing — dependencies are not installed (run /dk-bootstrap)"
+  && echo "- vendor/ missing — dependencies are not installed"
 
 for d in config/autoload/*.dist config/*.dist; do
   [ -e "$d" ] || continue

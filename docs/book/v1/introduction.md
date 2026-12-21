@@ -3,7 +3,7 @@
 Dotboost is a drop-in Claude Code configuration for Dotkernel projects.
 It is not a Dotkernel project, not a library, and not a package for `composer require`.
 This repository contains no `composer.json` and no PHP source at all.
-Its full payload is a `.claude/` directory: settings, hooks, a status line, a review subagent, ten `/dk-*` slash commands and nineteen skills.
+Its full payload is a `.claude/` directory: settings, hooks, a status line, rules, a review subagent, eight `/dk-*` slash commands and eighteen skills.
 To install it, copy that directory into the root of the Dotkernel project that you actually work on.
 This can be an API, Admin, Frontend, Light or Queue project, or a project derived from one of them.
 
@@ -24,6 +24,8 @@ Dotboost solves this problem in two ways:
 
 - **Skills** teach the conventions: naming, structure, validation, responses, security, testing and PSR standards.
   Claude Code loads each skill automatically when its description matches your task.
+  **Rules** make Claude load the correct skill when it opens a matching file.
+  Other rules apply the dependency policy, the writing style, the feature-docs check and the QA gate in each session.
 - **Hooks and permissions** protect the repository while an agent works in it:
     - They block edits to `vendor/`, dependency manifests, migrations and secrets.
     - They block shell commands that are destructive or that install dependencies.
@@ -33,7 +35,7 @@ Dotboost solves this problem in two ways:
 
 Dotboost is for each person who uses Claude Code in a Dotkernel repository.
 This includes developers on a Dotkernel project, and maintainers of a project derived from one of the Dotkernel starter kits.
-It is equally useful when you build a new feature, review a PR or bootstrap a fresh clone.
+It is equally useful when you build a new feature or review a PR.
 
 ## What's next
 

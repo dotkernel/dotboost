@@ -1,16 +1,9 @@
 # Reference
 
-## Bootstrap
-
-| Command | Purpose |
-| --- | --- |
-| `/dk-bootstrap` | Bring a new Dotkernel clone to a local install that runs |
-
 ## Build
 
 | Command | Purpose |
 | --- | --- |
-| `/dk-module` | Plan a new Dotkernel module from start to end (`dot-maker` first) |
 | `/dk-route` | Add a fully wired route: an API endpoint (checked against `dotkernel-api-endpoint`) or an admin/frontend page, for example `/dk-route POST /book/{id}/review` |
 | `/dk-deprecate` | Apply the evolution pattern to a breaking change (sunset, not `/v2`) |
 
@@ -30,7 +23,7 @@
 | `/dk-document` | Write or update the feature doc for a change |
 | `/dk-review` | Review the working tree against Dotkernel conventions before a PR |
 
-`/dk-review` is read-only by design.
+`/dk-review` runs in the `dotkernel-reviewer` subagent, which has no `Edit` or `Write` tool.
 If it finds a feature doc that is missing or out of date, it tells you to run `/dk-document`.
 It does not write the doc.
 See [Feature Documentation](../feature-docs.md).

@@ -1,16 +1,23 @@
 # Customization
 
-The `ask` and `allow` tiers in [Reference](reference.md) are personal preferences, not fixed policy.
-Override them for each machine in `.claude/settings.local.json`.
-This file is a layer on top of `settings.json`, and git ignores it.
-Never edit the shared file to make a rule less strict for yourself.
+The `ask` and `allow` tiers in [Reference](reference.md) are default values, not fixed policy.
+`.claude/settings.local.json` is a layer on top of `settings.json`, and git ignores it.
+Claude Code combines the rules from both files.
+It checks `deny` first, then `ask`, then `allow`.
+Thus the local file can add rules, but it cannot relax a shared rule:
+
+- A local `allow` removes the prompt only for a command that no shared `ask` or `deny` rule matches.
+- A local `ask` or `deny` makes a command stricter for you.
+
+To change a shared `ask` rule, edit `settings.json` for the whole team, and commit the change.
+Do not edit the shared file only for your own preference.
 
 ```bash
 cp .claude/settings.local.json.example .claude/settings.local.json
 ```
 
-Do not make the `deny` tier (never read, never written, never run) less strict in this way.
-It protects secrets and prevents destructive operations, for each person who runs the session.
+The `deny` tier (never read, never written, never run) protects secrets and prevents destructive operations, for each person who runs the session.
+A local file cannot relax it.
 
 ## Session preferences
 

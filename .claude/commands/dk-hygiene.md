@@ -1,6 +1,7 @@
 ---
 description: Find and fix encoding, line ending and whitespace problems in changed files
-allowed-tools: Read, Edit, Bash(git status:*), Bash(git diff:*), Bash(git ls-files:*), Bash(file:*), Bash(grep -rlIU:*), Bash(sed:*), Bash(git config --get:*)
+disable-model-invocation: true
+allowed-tools: Read, Edit, Bash(git status *), Bash(git diff *), Bash(git ls-files *), Bash(file *), Bash(grep -rlIU *), Bash(git config --get *)
 ---
 
 <!-- markdownlint-disable-file MD041 --><!-- command format is frontmatter then prose; no heading -->
@@ -35,6 +36,7 @@ git config --get core.safecrlf
 ```
 
 Fix the problems that you find.
+Use the Edit tool, so that `guard-protected-paths.sh` checks each change.
 Then show me a summary of the diff.
 Do not change vendored, generated or binary files (`.png`, `.jpg`, `.zip`, `.phar`, keys).
 

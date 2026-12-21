@@ -1,13 +1,11 @@
 ---
 name: dotkernel-writing-style
 description: >
-  Use when writing any prose in a Dotkernel project or package — a chat answer, a commit message, a tag
-  message, an MR or PR description, a Markdown file (README, feature doc, release notes,
-  CHANGELOG), a code comment, a docblock description, an exception or error message, CLI command
-  output, or an OpenAPI summary or description. Applies ASD-STE100 Simplified Technical English:
-  short sentences, active voice, simple tenses, one instruction per sentence, one meaning per word.
-  Also use when reviewing text for clarity, or when asked to rewrite, simplify or disambiguate text,
-  or to write it in STE, "simple English" or "plain English".
+  Use when you write any prose in a Dotkernel project or package: a chat answer, a commit, tag,
+  MR or PR message, a Markdown file, a code comment, a docblock description, an exception or
+  error message, CLI output, or an OpenAPI summary or description. Applies ASD-STE100 Simplified
+  Technical English. Also use when you review, rewrite or simplify text, or when asked for STE,
+  "simple English" or "plain English".
 ---
 
 # Writing style: ASD-STE100

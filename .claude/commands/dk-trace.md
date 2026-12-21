@@ -1,7 +1,8 @@
 ---
 description: Trace a request from start to end through the pipeline, handler and response
+disable-model-invocation: true
 argument-hint: <METHOD /path> or <HandlerClassName>
-allowed-tools: Read, Grep, Glob, Bash(php bin/cli.php:*)
+allowed-tools: Read, Grep, Glob
 ---
 
 <!-- markdownlint-disable-file MD041 --><!-- command format is frontmatter then prose; no heading -->
