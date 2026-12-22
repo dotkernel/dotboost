@@ -1,11 +1,12 @@
-# dotboost — Claude Code configuration for Dotkernel projects
+# dotboost — Claude Code and Codex configuration for Dotkernel projects
 
 **dotboost** is a drop-in configuration that teaches Claude Code the conventions of any Dotkernel project.
 It supports API, Admin, Frontend, Light, Queue, and each project derived from one of them.
 Each skill first detects the variant, then applies the matching dialect.
+It also has a separate configuration for OpenAI Codex, see [OpenAI Codex](#openai-codex).
 
 This repository is not a Dotkernel project.
-Its full payload is the `.claude/` directory: settings, hooks, a status line, rules, a review subagent, eight `/dk-*` commands and eighteen skills.
+Its payload for Claude Code is the `.claude/` directory: settings, hooks, a status line, rules, a review subagent, eight `/dk-*` commands and eighteen skills.
 To install it, copy that directory into the Dotkernel project that you work on.
 
 Maintained by Borsan Sergiu.
@@ -152,6 +153,53 @@ The hook uses `./node_modules/.bin/markdownlint-cli2` first, and uses the global
 Claude cannot run these installations for you, because the `npm` install verbs are in the `deny` tier.
 Until the hook can find the binary, it exits without output.
 Thus, `.claude/` stays drop-in for projects that have no Node toolchain at all.
+
+## OpenAI Codex
+
+Codex does not read `.claude/`.
+It has its own version of the skills, commands, rules, hooks and review agent, in `.codex/` and `.agents/`.
+Copy the two directories, and add the instructions to `AGENTS.md`:
+
+```bash
+cd <project>
+git clone --depth 1 https://github.com/dotkernel/dotboost.git .dotboost
+mkdir -p .codex .agents
+cp -r .dotboost/.codex/. .codex/
+cp -r .dotboost/.agents/. .agents/
+rm -rf .dotboost
+printf '\n' >> AGENTS.md
+cat .codex/AGENTS.md >> AGENTS.md
+```
+
+These files go into the project:
+
+```text
+<project>/
+├── AGENTS.md                the always-on rules and a table of the skills, in a marked block
+├── .agents/skills/          the eighteen dotkernel-* skills, and the eight commands as $dk-* skills
+└── .codex/
+    ├── AGENTS.md            the source of the block in the root AGENTS.md
+    ├── config.toml          Composer memory limit and status line
+    ├── hooks.json           hook registration
+    ├── markdownlint.jsonc   the markdown rule set
+    ├── hooks/               eight bash hooks, and lib.sh with their common functions
+    ├── path-rules/          the path-scoped rules, which a hook sends to Codex
+    ├── rules/               the command rules: forbidden, prompt and allow
+    └── agents/              the review agent
+```
+
+The copy overwrites the files that have the same name.
+If the project already has its own `.codex/config.toml` or `.codex/hooks.json`, merge these files manually.
+To update, follow the steps in [the Codex page](docs/book/v1/codex.md#update).
+
+After the installation, start Codex in the project root and trust the project.
+Then run `/hooks`, examine the eight hooks, and trust them.
+**Codex skips the hooks until you trust them, and the guards do not work before that.**
+
+Start a command with `$`, for example `$dk-review`.
+Codex cannot do all that Claude Code does.
+For example, a Codex hook cannot ask for approval before an edit.
+[The Codex page](docs/book/v1/codex.md) gives the differences, the tests and the maintenance steps.
 
 ## What `settings.json` decides for you
 
@@ -330,6 +378,18 @@ Test the guardrails:
 README.md                                       this file
 .gitignore                                      IDE directories and settings.local.json
 
+.codex/AGENTS.md                                Codex: always-on rules and skill table for AGENTS.md
+.codex/config.toml                              Codex: Composer memory limit and status line
+.codex/hooks.json                               Codex: hook registration
+.codex/hooks/*.sh                               Codex: its versions of the hooks below, and also
+                                                guard-secret-reads.sh, path-rules.sh and lib.sh
+.codex/markdownlint.jsonc                       Codex: markdown rule set for markdown-lint.sh
+.codex/path-rules/dotboost/*.md                 Codex: path rules, which path-rules.sh sends
+.codex/rules/dotboost.rules                     Codex: command rules, the same tiers as settings.json
+.codex/agents/dotkernel-reviewer.toml           Codex: the review agent
+.agents/skills/dotkernel-*/                     Codex: its copies of the eighteen skills
+.agents/skills/dk-*/                            Codex: the eight commands, as skills that you start
+
 .claude/settings.json                           permission guardrails + hook registration
 .claude/settings.local.json.example             template for personal, git-ignored overrides
 .claude/statusline.sh                           usage, cost and context fill in the status bar
@@ -486,6 +546,10 @@ All the skill descriptions load in each session, so keep each description short.
 `dotkernel-package-status` has nothing to refresh, because it reads the dotkernel.com listing live.
 If an entry in the listing is wrong, report it against `dotkernel/dotkernel.com`.
 If a lifecycle value is wrong, report it against the repository of the package, because its `OSSMETADATA` file declares the value.
+
+The Claude Code configuration and the Codex configuration are separate, and no script keeps them the same.
+When you change a skill, a command, a rule, a hook or the review agent, make the same change in the two configurations.
+[The Codex page](docs/book/v1/codex.md#maintain-the-two-configurations) gives the location of each part.
 
 Before you adapt **dotboost** to a new Dotkernel project, use an hour to read that repository.
 In that hour, correct the skills against what the repository actually contains.

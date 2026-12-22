@@ -14,6 +14,12 @@ All the skill descriptions load in each session, so keep each description short.
 If a skill applies to one type of file, also add a path-scoped rule for it in `.claude/rules/dotboost/paths/`.
 See [Rules](rules.md).
 
+## The Codex configuration
+
+The configuration for Codex is separate, in `.codex/` and `.agents/`.
+When you change a part in `.claude/`, make the same change there.
+See [Maintain the two configurations](codex.md#maintain-the-two-configurations).
+
 ## Distribution as a plugin
 
 A Claude Code [plugin](https://code.claude.com/docs/en/plugins/overview) can contain skills, commands, agents and hooks, and it can get versioned updates.

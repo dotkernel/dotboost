@@ -1,5 +1,8 @@
 # Getting Started
 
+This page is for Claude Code.
+For Codex, see [OpenAI Codex](codex.md).
+
 ## Install
 
 Select one way.

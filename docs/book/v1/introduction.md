@@ -1,9 +1,10 @@
 # Introduction
 
 Dotboost is a drop-in Claude Code configuration for Dotkernel projects.
+It also has a separate configuration for [OpenAI Codex](codex.md).
 It is not a Dotkernel project, not a library, and not a package for `composer require`.
 This repository contains no `composer.json` and no PHP source at all.
-Its full payload is a `.claude/` directory: settings, hooks, a status line, rules, a review subagent, eight `/dk-*` slash commands and eighteen skills.
+Its payload for Claude Code is a `.claude/` directory: settings, hooks, a status line, rules, a review subagent, eight `/dk-*` slash commands and eighteen skills.
 To install it, copy that directory into the root of the Dotkernel project that you actually work on.
 This can be an API, Admin, Frontend, Light or Queue project, or a project derived from one of them.
 
@@ -41,3 +42,4 @@ It is equally useful when you build a new feature or review a PR.
 
 - [Architecture Overview](architecture.md) explains how the parts work together.
 - [Getting Started](getting-started.md) tells how to install Dotboost into a project.
+- [OpenAI Codex](codex.md) tells how to install Dotboost for Codex, and what is different.

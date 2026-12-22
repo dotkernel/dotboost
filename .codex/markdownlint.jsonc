@@ -1,0 +1,15 @@
+// Markdownlint config for every .md file in this project. This is the Codex copy of
+// .claude/markdownlint.jsonc.
+// .codex/hooks/markdown-lint.sh gives it to markdownlint-cli2 with --config, because
+// markdownlint-cli2 finds a config only in the parent directories of the linted file.
+{
+  "default": true,
+  "MD007": { "indent": 4 },
+  "MD013": false,
+  "MD014": false,
+  "MD024": false,
+  "MD025": { "front_matter_title": "" },
+  "MD028": false,
+  "MD031": { "list_items": false },
+  "MD034": false
+}

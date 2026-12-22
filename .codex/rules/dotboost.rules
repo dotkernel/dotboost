@@ -1,0 +1,186 @@
+# dotboost: command rules for Dotkernel projects. The syntax is Starlark.
+# Codex uses the most restrictive decision when more than one rule matches:
+# forbidden, then prompt, then allow. Restart Codex after a change.
+#
+# - forbidden: the same commands as permissions.deny in .claude/settings.json.
+# - prompt: the same commands as permissions.ask.
+# - allow: Codex runs the command OUTSIDE the sandbox, without a prompt. Thus only the
+#   commands that the sandbox breaks are here. The other QA commands run in the sandbox,
+#   and they need no rule.
+#
+# A rule matches a fixed prefix. The hook guard-bash.sh also blocks short forms, for
+# example "composer req". Test a command:
+#   codex execpolicy check --pretty --rules .codex/rules/dotboost.rules -- composer require foo/bar
+
+# --- forbidden: dependencies ---
+
+prefix_rule(
+    pattern = ["composer", ["require", "remove", "update", "install", "global"]],
+    decision = "forbidden",
+    justification = "Dependency changes are for the user. Propose the package and the reason in chat.",
+    match = ["composer require dotkernel/dot-mail", "composer install"],
+    not_match = ["composer check", "composer dump-autoload"],
+)
+
+prefix_rule(
+    pattern = ["composer", ["development-enable", "development-disable"]],
+    decision = "forbidden",
+    justification = "Development mode changes the config state. Ask the user to change it.",
+    match = ["composer development-enable"],
+    not_match = ["composer development-status"],
+)
+
+prefix_rule(
+    pattern = ["npm", ["install", "i", "ci", "uninstall", "update"]],
+    decision = "forbidden",
+    justification = "Package installs are for the user. Propose the package in chat.",
+    match = ["npm install", "npm i -D eslint"],
+    not_match = ["npm run build"],
+)
+
+prefix_rule(
+    pattern = [["yarn", "pnpm"], ["add", "remove"]],
+    decision = "forbidden",
+    justification = "Package installs are for the user. Propose the package in chat.",
+    match = ["yarn add vue", "pnpm remove vue"],
+)
+
+prefix_rule(
+    pattern = ["pip", "install"],
+    decision = "forbidden",
+    justification = "Package installs are for the user. Propose the package in chat.",
+    match = ["pip install requests"],
+)
+
+# --- forbidden: git and the filesystem ---
+
+prefix_rule(
+    pattern = ["git", ["push", "clean", "submodule", "rebase", "filter-branch"]],
+    decision = "forbidden",
+    justification = "The user runs the git commands that publish, rewrite or delete work. Give the command to the user.",
+    match = ["git push origin main", "git clean -fd", "git submodule update --init"],
+    not_match = ["git status", "git diff HEAD"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "This command discards work. Give the command to the user.",
+    match = ["git reset --hard HEAD~1"],
+    not_match = ["git reset HEAD README.md"],
+)
+
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr"]],
+    decision = "forbidden",
+    justification = "This command deletes files without a check. Delete only the necessary files, without the force option.",
+    match = ["rm -rf data/cache"],
+    not_match = ["rm data/cache/config-cache.php"],
+)
+
+# --- forbidden: the database ---
+
+prefix_rule(
+    pattern = [
+        ["vendor/bin/doctrine-migrations", "./vendor/bin/doctrine-migrations"],
+        ["migrate", "execute", "migrations:migrate", "migrations:execute"],
+    ],
+    decision = "forbidden",
+    justification = "This command changes the database. Give the command to the user, and tell what it changes.",
+    match = ["vendor/bin/doctrine-migrations migrate --no-interaction"],
+    not_match = ["vendor/bin/doctrine-migrations diff"],
+)
+
+prefix_rule(
+    pattern = [
+        "php",
+        ["vendor/bin/doctrine-migrations", "./vendor/bin/doctrine-migrations"],
+        ["migrate", "execute", "migrations:migrate", "migrations:execute"],
+    ],
+    decision = "forbidden",
+    justification = "This command changes the database. Give the command to the user, and tell what it changes.",
+    match = ["php ./vendor/bin/doctrine-migrations migrations:migrate"],
+    not_match = ["php ./vendor/bin/doctrine-migrations status"],
+)
+
+prefix_rule(
+    pattern = [
+        "php",
+        ["bin/doctrine", "./bin/doctrine"],
+        ["fixtures:execute", "orm:schema-tool:drop", "orm:schema-tool:update"],
+    ],
+    decision = "forbidden",
+    justification = "This command changes the database. Give the command to the user, and tell what it changes.",
+    match = ["php ./bin/doctrine orm:schema-tool:drop --force"],
+    not_match = ["php ./bin/doctrine orm:validate-schema"],
+)
+
+# --- prompt ---
+
+prefix_rule(
+    pattern = [["vendor/bin/doctrine-migrations", "./vendor/bin/doctrine-migrations"]],
+    decision = "prompt",
+    justification = "A migration command can read or change the database.",
+    match = ["vendor/bin/doctrine-migrations diff"],
+)
+
+prefix_rule(
+    pattern = [
+        "php",
+        [
+            "vendor/bin/doctrine-migrations",
+            "./vendor/bin/doctrine-migrations",
+            "bin/doctrine",
+            "./bin/doctrine",
+            "bin/cli.php",
+            "./bin/cli.php",
+        ],
+    ],
+    decision = "prompt",
+    justification = "A console command can read or change the database.",
+    match = ["php ./vendor/bin/doctrine-migrations diff", "php bin/cli.php route:list"],
+    not_match = ["php -l src/App/src/ConfigProvider.php"],
+)
+
+prefix_rule(
+    pattern = [["mysql", "mariadb"]],
+    decision = "prompt",
+    justification = "A database client can read or change the data.",
+    match = ["mysql -u root dotkernel"],
+)
+
+prefix_rule(
+    pattern = ["git", ["add", "commit", "merge"]],
+    decision = "prompt",
+    justification = "The user decides what goes into the git history.",
+    match = ["git add src", "git commit -m 'Add the book module'"],
+    not_match = ["git log --oneline"],
+)
+
+# --- allow: outside the sandbox, without a prompt ---
+
+# PHPStan opens a local TCP port for its parallel workers. The sandbox blocks the port when
+# the network is off.
+prefix_rule(
+    pattern = ["composer", ["check", "static-analysis"]],
+    decision = "allow",
+    justification = "The QA gate needs the local TCP port of PHPStan.",
+    match = ["composer check", "composer static-analysis"],
+    not_match = ["composer cs-check"],
+)
+
+prefix_rule(
+    pattern = ["php", ["vendor/bin/phpstan", "./vendor/bin/phpstan"]],
+    decision = "allow",
+    justification = "PHPStan needs a local TCP port.",
+    match = ["php ./vendor/bin/phpstan analyse src"],
+)
+
+# The .git directory is read-only in the sandbox, and this command writes the index.
+prefix_rule(
+    pattern = ["git", "checkout", "--"],
+    decision = "allow",
+    justification = "This command discards the uncommitted changes in the given paths.",
+    match = ["git checkout -- src/App/src/ConfigProvider.php"],
+    not_match = ["git checkout main"],
+)

@@ -1,0 +1,87 @@
+{
+  "description": "dotboost hooks for Dotkernel projects. Open /hooks in Codex to examine and trust them.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/session-start.sh\"",
+            "commandWindows": "bash .codex/hooks/session-start.sh",
+            "timeout": 30,
+            "statusMessage": "Reading the project state"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/guard-bash.sh\"",
+            "commandWindows": "bash .codex/hooks/guard-bash.sh",
+            "timeout": 30,
+            "statusMessage": "Checking the command"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/guard-secret-reads.sh\"",
+            "commandWindows": "bash .codex/hooks/guard-secret-reads.sh",
+            "timeout": 30,
+            "statusMessage": "Checking for secret files"
+          }
+        ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/guard-protected-paths.sh\"",
+            "commandWindows": "bash .codex/hooks/guard-protected-paths.sh",
+            "timeout": 30,
+            "statusMessage": "Checking the files of the patch"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/path-rules.sh\"",
+            "commandWindows": "bash .codex/hooks/path-rules.sh",
+            "timeout": 30,
+            "statusMessage": "Finding the path rules"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/normalize-file.sh\"",
+            "commandWindows": "bash .codex/hooks/normalize-file.sh",
+            "timeout": 60,
+            "statusMessage": "Normalizing the files"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/php-lint.sh\"",
+            "commandWindows": "bash .codex/hooks/php-lint.sh",
+            "timeout": 120,
+            "statusMessage": "Checking the PHP syntax"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.codex/hooks/markdown-lint.sh\"",
+            "commandWindows": "bash .codex/hooks/markdown-lint.sh",
+            "timeout": 120,
+            "statusMessage": "Checking the Markdown files"
+          }
+        ]
+      }
+    ]
+  }
+}

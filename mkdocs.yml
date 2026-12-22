@@ -13,6 +13,7 @@ nav:
           - "Architecture Overview": v1/architecture.md
       - Installation:
           - "Getting Started": v1/getting-started.md
+          - "OpenAI Codex": v1/codex.md
           - "Verifying an Install": v1/verifying-an-install.md
           - "Windows & Line Endings": v1/windows-and-line-endings.md
           - "Status Line": v1/status-line.md
@@ -36,7 +37,7 @@ nav:
           - Maintaining: v1/maintaining.md
           - Glossary: v1/glossary.md
 site_name: "Dotboost"
-site_description: "Claude Code configuration for Dotkernel projects"
+site_description: "Claude Code and Codex configuration for Dotkernel projects"
 repo_url: "https://github.com/dotkernel/dotboost"
 plugins:
   - search

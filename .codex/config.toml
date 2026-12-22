@@ -1,0 +1,18 @@
+# dotboost: Codex settings for Dotkernel projects. Commit this file.
+# Codex loads this file only when you trust the project.
+# Put personal settings (model, approval policy, sandbox mode) in ~/.codex/config.toml.
+# The hooks are in hooks.json. Do not also add a [hooks] table here, because Codex then
+# loads both and shows a warning.
+
+[shell_environment_policy.set]
+COMPOSER_MEMORY_LIMIT = "-1"
+
+[tui]
+status_line = [
+    "current-dir",
+    "git-branch",
+    "model-with-reasoning",
+    "context-used",
+    "five-hour-limit",
+    "weekly-limit",
+]
